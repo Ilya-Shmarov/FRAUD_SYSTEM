@@ -4,7 +4,10 @@
 
 ## Быстрый запуск (Docker Compose)
 
-1. Запустите:
+1. Остановите локальные MySQL/Redis если они запущены на портах 3306/6379:
+   - Windows: `net stop mysql` или через Services
+   - Linux: `sudo systemctl stop mysql redis`
+2. Запустите:
 ```
 docker compose up --build
 ```

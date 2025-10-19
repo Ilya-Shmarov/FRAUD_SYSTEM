@@ -2,6 +2,7 @@ import json
 import time
 from django.core.management.base import BaseCommand
 from django_redis import get_redis_connection
+from django.utils import timezone
 from app.transactions.models import Transaction
 from app.rules.engine import RuleEngine
 from app.notifications.sender import NotificationSender
