@@ -1,7 +1,7 @@
 # app/rules/engine.py
 from django.utils import timezone
 from datetime import timedelta
-from django.db.models import Count, Sum
+from django.db.models import Count, Sum, Avg
 from app.transactions.models import Transaction, Rule, RuleExecutionLog
 from app.monitoring.metrics import metrics
 from app.monitoring.logging import logger

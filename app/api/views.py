@@ -4,10 +4,11 @@ from rest_framework.decorators import api_view
 from rest_framework.response import Response
 from django.core.cache import cache
 from django_redis import get_redis_connection
+from django.utils import timezone
 import json
 import uuid
 from .serializers import TransactionSerializer
-from app.monitoring.metrics import metrics
+from app.monitoring.metrics import counter
 from app.monitoring.logging import logger
 
 @api_view(['POST'])
@@ -15,7 +16,7 @@ def receive_transaction(request):
     """
     REST endpoint для приема транзакций
     """
-    correlation_id = request.META.get('HTTP_X_CORRELATION_ID', uuid.uuid4())
+    correlation_id = request.META.get('HTTP_X_CORRELATION_ID', str(uuid.uuid4()))
     
     logger.info("Received transaction", extra={
         'correlation_id': str(correlation_id),
@@ -30,7 +31,7 @@ def receive_transaction(request):
             'errors': serializer.errors,
             'component': 'api'
         })
-        metrics.counter('transactions.validation_failed').inc()
+        counter('transactions_validation_failed').inc()
         return Response({
             'error': 'Validation failed',
             'details': serializer.errors,
@@ -46,7 +47,7 @@ def receive_transaction(request):
             'correlation_id': str(correlation_id),
             'component': 'api'
         })
-        metrics.counter('transactions.duplicate').inc()
+        counter('transactions_duplicate').inc()
         return Response({
             'error': 'Duplicate transaction',
             'correlation_id': str(correlation_id)
@@ -68,7 +69,7 @@ def receive_transaction(request):
             'correlation_id': str(correlation_id),
             'component': 'api'
         })
-        metrics.counter('transactions.received').inc()
+        counter('transactions_received').inc()
         
         return Response({
             'status': 'queued',
@@ -82,7 +83,7 @@ def receive_transaction(request):
             'error': str(e),
             'component': 'api'
         })
-        metrics.counter('transactions.queue_error').inc()
+        counter('transactions_queue_error').inc()
         return Response({
             'error': 'Internal server error',
             'correlation_id': str(correlation_id)

@@ -32,12 +32,13 @@ class CorrelationFilter(logging.Filter):
 logger = logging.getLogger(__name__)
 logger.addFilter(CorrelationFilter())
 
-app = Flask(__name__)
-app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'mysql://app_user:app_password@localhost:3306/fraud_detection')
-app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
+# DELETED: Flask app not used in Django-based service
+# app = Flask(__name__)
+# app.config['SQLALCHEMY_DATABASE_URI'] = os.getenv('DATABASE_URL', 'mysql://app_user:app_password@localhost:3306/fraud_detection')
+# app.config['SQLALCHEMY_TRACK_MODIFICATIONS'] = False
 
-db = SQLAlchemy(app)
-redis_client = redis.Redis.from_url(os.getenv('REDIS_URL', 'redis://localhost:6379/0'))
+# db = SQLAlchemy(app)
+# redis_client = redis.Redis.from_url(os.getenv('REDIS_URL', 'redis://localhost:6379/0'))
 
 # Модели БД
 class Transaction(db.Model):
@@ -350,122 +351,124 @@ rule_engine = RuleEngine()
 notification_service = NotificationService()
 worker_pool = ThreadPoolExecutor(max_workers=10)
 
-@app.route('/api/transactions', methods=['POST'])
-def create_transaction():
-    """Эндпоинт для создания транзакции"""
-    start_time = time.time()
-    correlation_id = request.headers.get('X-Correlation-ID', str(uuid.uuid4()))
+# DELETED: Flask app not used in Django-based service
+# @app.route('/api/transactions', methods=['POST'])
+# def create_transaction():
+#     """Эндпоинт для создания транзакции"""
+#     start_time = time.time()
+#     correlation_id = request.headers.get('X-Correlation-ID', str(uuid.uuid4()))
     
-    # Установка correlation_id для логирования
-    threading.current_thread().correlation_id = correlation_id
+#     # Установка correlation_id для логирования
+#     threading.current_thread().correlation_id = correlation_id
     
-    try:
-        data = request.get_json()
+#     try:
+#         data = request.get_json()
         
-        # Валидация
-        required_fields = ['amount', 'from_account', 'to_account', 'transaction_type']
-        for field in required_fields:
-            if field not in data:
-                return jsonify({
-                    'error': f'Missing required field: {field}',
-                    'correlation_id': correlation_id
-                }), 400
+#         # Валидация
+#         required_fields = ['amount', 'from_account', 'to_account', 'transaction_type']
+#         for field in required_fields:
+#             if field not in data:
+#                 return jsonify({
+#                     'error': f'Missing required field: {field}',
+#                     'correlation_id': correlation_id
+#                 }), 400
         
-        # Проверка суммы
-        amount = float(data['amount'])
-        if amount <= 0:
-            return jsonify({
-                'error': 'Amount must be positive',
-                'correlation_id': correlation_id
-            }), 400
+#         # Проверка суммы
+#         amount = float(data['amount'])
+#         if amount <= 0:
+#             return jsonify({
+#                 'error': 'Amount must be positive',
+#                 'correlation_id': correlation_id
+#             }), 400
         
-        # Проверка timestamp
-        timestamp = datetime.fromisoformat(data.get('timestamp', datetime.utcnow().isoformat()))
-        if timestamp > datetime.utcnow() + timedelta(minutes=5):
-            return jsonify({
-                'error': 'Transaction timestamp cannot be in the future',
-                'correlation_id': correlation_id
-            }), 400
+#         # Проверка timestamp
+#         timestamp = datetime.fromisoformat(data.get('timestamp', datetime.utcnow().isoformat()))
+#         if timestamp > datetime.utcnow() + timedelta(minutes=5):
+#             return jsonify({
+#                 'error': 'Transaction timestamp cannot be in the future',
+#                 'correlation_id': correlation_id
+#             }), 400
         
-        # Создание транзакции
-        transaction = Transaction(
-            id=str(uuid.uuid4()),
-            correlation_id=correlation_id,
-            amount=amount,
-            from_account=data['from_account'],
-            to_account=data['to_account'],
-            transaction_type=data['transaction_type'],
-            timestamp=timestamp
-        )
+#         # Создание транзакции
+#         transaction = Transaction(
+#             id=str(uuid.uuid4()),
+#             correlation_id=correlation_id,
+#             amount=amount,
+#             from_account=data['from_account'],
+#             to_account=data['to_account'],
+#             transaction_type=data['transaction_type'],
+#             timestamp=timestamp
+#         )
         
-        db.session.add(transaction)
-        db.session.commit()
+#         db.session.add(transaction)
+#         db.session.commit()
         
-        # Помещение в очередь
-        transaction_data = TransactionData(
-            amount=amount,
-            from_account=data['from_account'],
-            to_account=data['to_account'],
-            transaction_type=data['transaction_type'],
-            timestamp=timestamp,
-            correlation_id=correlation_id
-        )
+#         # Помещение в очередь
+#         transaction_data = TransactionData(
+#             amount=amount,
+#             from_account=data['from_account'],
+#             to_account=data['to_account'],
+#             transaction_type=data['transaction_type'],
+#             timestamp=timestamp,
+#             correlation_id=correlation_id
+#         )
         
-        redis_client.rpush('transaction_queue', json.dumps({
-            'transaction_id': transaction.id,
-            'data': transaction_data.__dict__
-        }))
+#         redis_client.rpush('transaction_queue', json.dumps({
+#             'transaction_id': transaction.id,
+#             'data': transaction_data.__dict__
+#         }))
         
-        processing_time = time.time() - start_time
+#         processing_time = time.time() - start_time
         
-        logger.info("Transaction created and queued", extra={
-            'transaction_id': transaction.id,
-            'processing_time': processing_time
-        })
+#         logger.info("Transaction created and queued", extra={
+#             'transaction_id': transaction.id,
+#             'processing_time': processing_time
+#         })
         
-        return jsonify({
-            'transaction_id': transaction.id,
-            'correlation_id': correlation_id,
-            'status': 'queued',
-            'message': 'Transaction accepted for processing'
-        }), 202
+#         return jsonify({
+#             'transaction_id': transaction.id,
+#             'correlation_id': correlation_id,
+#             'status': 'queued',
+#             'message': 'Transaction accepted for processing'
+#         }), 202
         
-    except Exception as e:
-        logger.error(f"Error creating transaction: {str(e)}")
-        return jsonify({
-            'error': 'Internal server error',
-            'correlation_id': correlation_id
-        }), 500
+#     except Exception as e:
+#         logger.error(f"Error creating transaction: {str(e)}")
+#         return jsonify({
+#             'error': 'Internal server error',
+#             'correlation_id': correlation_id
+#         }), 500
 
-@app.route('/api/transactions/<transaction_id>', methods=['GET'])
-def get_transaction(transaction_id):
-    """Получение информации о транзакции"""
-    transaction = Transaction.query.get(transaction_id)
-    if not transaction:
-        return jsonify({'error': 'Transaction not found'}), 404
+# DELETED: Flask app not used in Django-based service
+# @app.route('/api/transactions/<transaction_id>', methods=['GET'])
+# def get_transaction(transaction_id):
+#     """Получение информации о транзакции"""
+#     transaction = Transaction.query.get(transaction_id)
+#     if not transaction:
+#         return jsonify({'error': 'Transaction not found'}), 404
     
-    rule_results = RuleResult.query.filter_by(transaction_id=transaction_id).all()
+#     rule_results = RuleResult.query.filter_by(transaction_id=transaction_id).all()
     
-    return jsonify({
-        'transaction': {
-            'id': transaction.id,
-            'correlation_id': transaction.correlation_id,
-            'amount': float(transaction.amount),
-            'from_account': transaction.from_account,
-            'to_account': transaction.to_account,
-            'transaction_type': transaction.transaction_type,
-            'timestamp': transaction.timestamp.isoformat(),
-            'status': transaction.status
-        },
-        'rule_results': [
-            {
-                'rule_name': result.rule.name,
-                'is_triggered': result.is_triggered,
-                'risk_score': float(result.risk_score),
-                'details': result.details
-            } for result in rule_results
-        ]
-    })
+#     return jsonify({
+#         'transaction': {
+#             'id': transaction.id,
+#             'correlation_id': transaction.correlation_id,
+#             'amount': float(transaction.amount),
+#             'from_account': transaction.from_account,
+#             'to_account': transaction.to_account,
+#             'transaction_type': transaction.transaction_type,
+#             'timestamp': transaction.timestamp.isoformat(),
+#             'status': transaction.status
+#         },
+#         'rule_results': [
+#             {
+#                 'rule_name': result.rule.name,
+#                 'is_triggered': result.is_triggered,
+#                 'risk_score': float(result.risk_score),
+#                 'details': result.details
+#             } for result in rule_results
+#         ]
+#     })
 
 @app.route('/api/rules', methods=['GET'])
 def get_rules():
@@ -566,4 +569,5 @@ if __name__ == '__main__':
     for i in range(3):  # 3 воркера
         worker_pool.submit(process_transaction_worker)
     
-    app.run(host='0.0.0.0', port=8000, debug=False)
+    # DELETED: Flask app not used in Django-based service
+    # app.run(host='0.0.0.0', port=8000, debug=False)

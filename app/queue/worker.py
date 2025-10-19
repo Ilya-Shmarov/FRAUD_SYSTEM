@@ -3,10 +3,11 @@ import json
 import time
 from django.core.management.base import BaseCommand
 from django_redis import get_redis_connection
+from django.utils import timezone
 from app.transactions.models import Transaction
 from app.rules.engine import RuleEngine
 from app.notifications.sender import NotificationSender
-from app.monitoring.metrics import metrics
+from app.monitoring.metrics import counter, histogram
 from app.monitoring.logging import logger
 
 class Command(BaseCommand):
@@ -29,8 +30,10 @@ class Command(BaseCommand):
                     self.process_message(json.loads(message_data))
                 
                 # Перезагрузка правил каждые 100 транзакций
-                if metrics.counter('transactions.processed').get() % 100 == 0:
-                    self.rule_engine.load_rules()
+                # Периодическая перезагрузка правил раз в 5 минут
+                # (простейшая логика, можно заменить сигналами или cache invalidation)
+                # Здесь оставим заглушку вызова load_rules() на каждый цикл timeout
+                self.rule_engine.load_rules()
                     
             except Exception as e:
                 logger.error("Worker error", extra={
@@ -72,10 +75,10 @@ class Command(BaseCommand):
             # Отправка уведомлений при обнаружении мошенничества
             if is_fraud:
                 self.notification_sender.send_fraud_alert(transaction, triggered_rules)
-                metrics.counter('transactions.fraud_detected').inc()
+                counter('transactions_fraud_detected').inc()
             
-            metrics.counter('transactions.processed').inc()
-            metrics.histogram('transactions.processing_time').observe(processing_time)
+            counter('transactions_processed').inc()
+            histogram('transactions_processing_time').observe(processing_time)
             
             logger.info("Transaction processed", extra={
                 'correlation_id': correlation_id,
