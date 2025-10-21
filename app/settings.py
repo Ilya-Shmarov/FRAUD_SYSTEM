@@ -109,20 +109,19 @@ FRAUD_WEBHOOK_URL = os.getenv('FRAUD_WEBHOOK_URL', '')
 # Prometheus metrics path
 PROMETHEUS_METRICS_PATH = os.getenv('PROMETHEUS_METRICS_PATH', '/metrics')
 
-# Logging: JSON structured
+# Logging: Simple console logging
 LOGGING = {
     'version': 1,
     'disable_existing_loggers': False,
     'formatters': {
-        'json': {
-            '()': 'python_json_logger.jsonlogger.JsonFormatter',
-            'fmt': '%(asctime)s %(levelname)s %(name)s %(message)s',
+        'simple': {
+            'format': '%(asctime)s - %(name)s - %(levelname)s - %(message)s',
         },
     },
     'handlers': {
         'console': {
             'class': 'logging.StreamHandler',
-            'formatter': 'json',
+            'formatter': 'simple',
         },
     },
     'loggers': {

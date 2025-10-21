@@ -6,6 +6,7 @@ echo "Starting Django application..."
 # Wait for database
 echo "Waiting for database..."
 python manage.py makemigrations
+python manage.py makemigrations transactions
 python manage.py migrate
 
 # Create superuser if it doesn't exist

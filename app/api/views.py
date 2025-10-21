@@ -40,7 +40,8 @@ def receive_transaction(request):
     
     # Защита от дубликатов
     transaction_data = serializer.validated_data
-    transaction_hash = hash(frozenset(transaction_data.items()))
+    # Создаем хеш из строкового представления данных
+    transaction_hash = hash(str(sorted(transaction_data.items())))
     
     if cache.get(f'transaction_{transaction_hash}'):
         logger.warning("Duplicate transaction detected", extra={
