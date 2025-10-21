@@ -23,7 +23,7 @@ EOF
 
 # Initialize rules
 echo "Initializing rules..."
-python init_rules.py
+# python init_rules.py
 
 # Start server
 echo "Starting server..."

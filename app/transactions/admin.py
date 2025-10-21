@@ -2,7 +2,9 @@
 from django.contrib import admin
 from django.http import HttpResponse
 import csv
-from .models import Transaction, Rule, RuleExecutionLog, Notification
+from .models import Transaction
+from app.rules.models import Rule, RuleExecutionLog
+from app.notifications.models import Notification
 
 @admin.register(Transaction)
 class TransactionAdmin(admin.ModelAdmin):
