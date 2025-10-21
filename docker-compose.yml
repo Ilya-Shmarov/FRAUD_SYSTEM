@@ -15,6 +15,8 @@ services:
       - DB_PORT=3306
       - REDIS_URL=redis://redis:6379/0
       - DEBUG=True
+      - TELEGRAM_BOT_TOKEN=8116824384:AAEHdlP4VSpP75WMxXbwtfCd0x9mlpV2Oxk
+      - TELEGRAM_CHAT_ID=-1002959475162
     depends_on:
       - db
       - redis
