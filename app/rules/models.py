@@ -56,3 +56,6 @@ class RuleExecutionLog(models.Model):
         status = "Сработало" if self.triggered else "Не сработало"
         return f"{self.rule.name} - {status}"
 
+
+
+

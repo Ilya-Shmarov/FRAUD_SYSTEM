@@ -17,6 +17,14 @@ services:
       - DEBUG=True
       - TELEGRAM_BOT_TOKEN=8116824384:AAEHdlP4VSpP75WMxXbwtfCd0x9mlpV2Oxk
       - TELEGRAM_CHAT_ID=-1002959475162
+      - EMAIL_HOST=smtp.gmail.com
+      - EMAIL_PORT=587
+      - EMAIL_USE_TLS=True
+      - EMAIL_HOST_USER=hakatonovh@gmail.com
+      - EMAIL_HOST_PASSWORD=${GMAIL_APP_PASSWORD:-Zxasqw102030}
+      - DEFAULT_FROM_EMAIL=hakatonovh@gmail.com
+      - FRAUD_EMAIL_RECIPIENTS=ilya.shmarov13@mail.ru
+      - DAILY_SUMMARY_EMAIL=ilya.shmarov13@mail.ru
     depends_on:
       - db
       - redis

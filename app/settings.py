@@ -115,13 +115,13 @@ EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
 EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
 EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
 EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'False') == 'True'
-EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
-EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
-DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'fraud-detection@example.com')
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', 'hakatonovh@gmail.com')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', 'Zxasqw102030')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'hakatonovh@gmail.com')
 
 # Email notification settings
-FRAUD_EMAIL_RECIPIENTS = os.getenv('FRAUD_EMAIL_RECIPIENTS', 'admin@example.com,security@example.com').split(',')
-DAILY_SUMMARY_EMAIL = os.getenv('DAILY_SUMMARY_EMAIL', 'admin@example.com')
+FRAUD_EMAIL_RECIPIENTS = os.getenv('FRAUD_EMAIL_RECIPIENTS', 'ilya.shmarov13@mail.ru').split(',')
+DAILY_SUMMARY_EMAIL = os.getenv('DAILY_SUMMARY_EMAIL', 'ilya.shmarov13@mail.ru')
 
 # Prometheus metrics path
 PROMETHEUS_METRICS_PATH = os.getenv('PROMETHEUS_METRICS_PATH', '/metrics')

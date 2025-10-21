@@ -196,3 +196,6 @@ Recent Fraud Cases:
         except Exception as e:
             logger.error(f"Failed to send daily summary email to {recipient_email}: {str(e)}")
             return False
+
+
+
