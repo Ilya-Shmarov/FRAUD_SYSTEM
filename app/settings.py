@@ -109,6 +109,20 @@ TELEGRAM_BOT_TOKEN = os.getenv('TELEGRAM_BOT_TOKEN', '')
 TELEGRAM_CHAT_ID = os.getenv('TELEGRAM_CHAT_ID', '')
 FRAUD_WEBHOOK_URL = os.getenv('FRAUD_WEBHOOK_URL', '')
 
+# Email configuration
+EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
+EMAIL_HOST = os.getenv('EMAIL_HOST', 'smtp.gmail.com')
+EMAIL_PORT = int(os.getenv('EMAIL_PORT', '587'))
+EMAIL_USE_TLS = os.getenv('EMAIL_USE_TLS', 'True') == 'True'
+EMAIL_USE_SSL = os.getenv('EMAIL_USE_SSL', 'False') == 'True'
+EMAIL_HOST_USER = os.getenv('EMAIL_HOST_USER', '')
+EMAIL_HOST_PASSWORD = os.getenv('EMAIL_HOST_PASSWORD', '')
+DEFAULT_FROM_EMAIL = os.getenv('DEFAULT_FROM_EMAIL', 'fraud-detection@example.com')
+
+# Email notification settings
+FRAUD_EMAIL_RECIPIENTS = os.getenv('FRAUD_EMAIL_RECIPIENTS', 'admin@example.com,security@example.com').split(',')
+DAILY_SUMMARY_EMAIL = os.getenv('DAILY_SUMMARY_EMAIL', 'admin@example.com')
+
 # Prometheus metrics path
 PROMETHEUS_METRICS_PATH = os.getenv('PROMETHEUS_METRICS_PATH', '/metrics')
 
