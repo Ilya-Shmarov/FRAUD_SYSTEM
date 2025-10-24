@@ -2,8 +2,9 @@
 from django.utils import timezone
 from datetime import timedelta
 from django.db.models import Count, Sum, Avg
-from app.transactions.models import Transaction, Rule, RuleExecutionLog
-from app.monitoring.metrics import metrics
+from app.transactions.models import Transaction
+from app.rules.models import Rule, RuleExecutionLog
+from app.monitoring.metrics import counter, histogram
 from app.monitoring.logging import logger
 import json
 import numpy as np
@@ -48,8 +49,8 @@ class RuleEngine:
                     fraud_detected = True
                     
                     # Обновляем метрики
-                    metrics.counter(f'rules.triggered.{rule.rule_type}').inc()
-                    metrics.histogram('rules.execution_time').observe(execution_time)
+                    counter(f'rules_triggered_{rule.rule_type}').inc()
+                    histogram('rules_execution_time').observe(execution_time)
                     
                 logger.debug("Rule evaluated", extra={
                     'transaction_id': str(transaction.id),
@@ -66,7 +67,7 @@ class RuleEngine:
                     'error': str(e),
                     'component': 'rules'
                 })
-                metrics.counter('rules.evaluation_error').inc()
+                counter('rules_evaluation_error').inc()
         
         return fraud_detected, triggered_rules, fraud_score
     

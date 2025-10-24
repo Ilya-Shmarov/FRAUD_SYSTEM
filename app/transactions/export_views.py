@@ -12,9 +12,10 @@ from django.contrib.auth.decorators import login_required
 from django.utils.decorators import method_decorator
 from django.views import View
 from django.shortcuts import render
+from django.db import models
 from .models import Transaction
 from app.notifications.models import Notification
-from app.rules.models import Rule, RuleExecutionLog
+from app.rules.models import Rule
 import json
 
 class CSVExportView(View):

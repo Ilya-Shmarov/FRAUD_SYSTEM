@@ -1,7 +1,7 @@
 from prometheus_client import Counter, Histogram, Gauge, generate_latest, CONTENT_TYPE_LATEST
 from django.http import HttpResponse
 from app.transactions.models import Transaction
-from app.rules.models import RuleExecutionLog
+# from app.rules.models import RuleExecutionLog  # Не используется в этом файле
 
 _COUNTERS = {}
 _HISTOGRAMS = {}

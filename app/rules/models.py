@@ -5,12 +5,14 @@ class Rule(models.Model):
     """Модель правила обнаружения мошенничества"""
     
     RULE_TYPES = [
-        ('amount_threshold', 'Порог суммы'),
+        ('threshold', 'Порог суммы'),
+        ('pattern', 'Паттерн-анализ'),
+        ('composite', 'Составное правило'),
+        ('ml', 'Машинное обучение'),
         ('account_blacklist', 'Черный список аккаунтов'),
         ('time_based', 'Временные ограничения'),
         ('location_based', 'Географические ограничения'),
         ('frequency_based', 'Частота операций'),
-        ('pattern_based', 'Паттерн-анализ'),
     ]
     
     name = models.CharField(max_length=200, verbose_name="Название правила")
